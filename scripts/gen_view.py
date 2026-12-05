@@ -46,7 +46,8 @@ body{background:#0d1926;color:#edf6fd;font:16px Inter,sans-serif}
 #module-list{position:absolute;left:0;top:47px;width:440px;height:419px;overflow-y:auto;overflow-x:hidden}
 .module-content{position:relative;width:440px;height:660px}
 .module-row{height:51px}
-.module-row:active{background:#24514f}
+.module-hit{position:absolute;left:0;top:0;width:438px;height:49px;border-radius:15px}
+.module-hit:active{background:#68e0b83b}
 .path-line{position:absolute;left:16px;width:408px;height:17px;font-size:13px;line-height:17px;color:#d4e5ef;white-space:nowrap}
 </style>
 </head>
@@ -122,6 +123,7 @@ for i in range(MODULE_ROWS):
       <div class="label" id="mod{i}-name" style="left:15px;top:2px;width:401px">system</div>
       <div class="muted" id="mod{i}-detail" style="left:15px;top:24px;width:367px">0.1.0  ·  załadowany</div>
       <div class="label" style="left:391px;top:12px;width:26px">→</div>
+      <div class="module-hit" id="mod{i}-hit"></div>
     </div>''')
 print('''  </div></div>
   <div class="action disabled" id="module-prev" style="left:0;top:478px">← Wstecz</div>
@@ -267,7 +269,7 @@ for prefix, count in [('mem', MEMORY_ROWS), ('disk', DISK_ROWS), ('mod', MODULE_
             print(f"text('{idv}-percent', '{idv}.percentText', '100%');")
             print(f"bindPool({i});")
         if prefix == 'mod':
-            print(f"button('{idv}', 'module.open', {i});")
+            print(f"button('{idv}-hit', 'module.open', {i});")
 print('''
 text('module-range', 'module.range', 'Odczyt modułów…');
 dmod.prop('module.start', 0);
