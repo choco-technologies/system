@@ -1,0 +1,111 @@
+#include "system_metrics.h"
+#include <errno.h>
+#include <string.h>
+
+int system_cpu_update(system_cpu_t *cpu)
+{
+    size_t capacity = dmosi_thread_get_all(NULL, 0);
+    if (capacity == 0)
+        return -ENODATA;
+
+    dmosi_thread_t *threads = Dmod_Malloc(capacity * sizeof(*threads));
+    system_cpu_sample_t *samples = Dmod_Malloc(capacity * sizeof(*samples));
+    if (samples == NULL || threads == NULL)
+    {
+        Dmod_Free(samples);
+        Dmod_Free(threads);
+        return -ENOMEM;
+    }
+
+    size_t thread_count = dmosi_thread_get_all(threads, capacity);
+    Dmod_Timestamp_t now = Dmod_GetUptime();
+    size_t count = 0;
+    uint64_t busy_us = 0;
+    for (size_t i = 0; i < thread_count; ++i)
+    {
+        dmosi_thread_info_t info;
+        if (dmosi_thread_get_info(threads[i], &info) != 0 || info.state == DMOSI_THREAD_STATE_TERMINATED)
+            continue;
+
+        /* Some ports report absolute runtime. Elecrow exposes cumulative usage against uptime. */
+        uint64_t active = info.runtime_ms != 0 ? info.runtime_ms * 1000 :
+                          (uint64_t)((double)info.cpu_usage * (double)now * 10.0);
+        samples[count++] = (system_cpu_sample_t){ threads[i], active };
+        for (size_t j = 0; j < cpu->previous_count; ++j)
+        {
+            if (cpu->previous[j].thread == threads[i])
+            {
+                if (active >= cpu->previous[j].active_us)
+                    busy_us += active - cpu->previous[j].active_us;
+                break;
+            }
+        }
+    }
+
+    Dmod_Free(threads);
+    Dmod_Free(cpu->previous);
+    int percent = -ENODATA;
+    if (cpu->at != 0 && now > cpu->at && count > 0)
+    {
+        uint64_t period = (now - cpu->at) * 10;
+        percent = (int)((busy_us + period / 2) / period);
+    }
+    cpu->previous = samples;
+    cpu->previous_count = count;
+    cpu->at = now;
+    return percent;
+}
+
+static bool append_module(system_modules_t *modules, size_t *capacity, const Dmod_ModuleHeader_t *header)
+{
+    for (size_t i = 0; i < modules->count; ++i)
+    {
+        if (strncmp(modules->items[i].name, header->Name, sizeof(header->Name)) == 0 &&
+            strncmp(modules->items[i].version, header->Version, sizeof(header->Version)) == 0)
+            return true;
+    }
+
+    if (modules->count == *capacity)
+    {
+        size_t next = *capacity == 0 ? 32 : *capacity * 2;
+        system_module_t *items = Dmod_Realloc(modules->items, next * sizeof(*items));
+        if (items == NULL)
+            return false;
+        modules->items = items;
+        *capacity = next;
+    }
+
+    system_module_t *item = &modules->items[modules->count++];
+    memset(item, 0, sizeof(*item));
+    memcpy(item->name, header->Name, sizeof(header->Name));
+    memcpy(item->version, header->Version, sizeof(header->Version));
+    return true;
+}
+
+bool system_modules_read(system_modules_t *modules)
+{
+    Dmod_ModuleNode_t node = {0};
+    if (!Dmod_OpenModules(&node))
+        return false;
+
+    system_modules_t found = {0};
+    size_t capacity = 0;
+    bool complete = true;
+    while (Dmod_ReadNextModule(&node))
+    {
+        if (node.header.Name[0] != '\0' && !append_module(&found, &capacity, &node.header))
+        {
+            complete = false;
+            break;
+        }
+    }
+    Dmod_CloseModules(&node);
+    Dmod_Free(modules->items);
+    *modules = found;
+    return complete;
+}
+
+bool system_storage_mount(const char *path)
+{
+    return strcmp(path, "/ext") == 0 || strncmp(path, "/mnt/", 5) == 0;
+}
