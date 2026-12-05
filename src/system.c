@@ -250,12 +250,14 @@ static void publish_disks(const system_app_t* app)
         if (dmvfs_statfs(path, &stats) == 0 &&
             system_volume_usage(stats.block_count, stats.free_blocks, stats.block_size, &usage))
         {
-            char free[24], total[24], text[64];
+            char free[24], total[24], used[24], text[64];
             format_bytes(free, sizeof(free), usage.free);
             format_bytes(total, sizeof(total), usage.total);
             Dmod_SnPrintf(text, sizeof(text), "%s wolne z %s", free, total);
             item_text(app, "disk", shown, "value", text);
-            Dmod_SnPrintf(text, sizeof(text), "%u%% zajęte  ·  blok %lu B", usage.percent, (unsigned long)stats.block_size);
+            format_bytes(used, sizeof(used), usage.total - usage.free);
+            Dmod_SnPrintf(text, sizeof(text), "%s zajęte (%u%%)  ·  blok %lu B", used, usage.percent,
+                         (unsigned long)stats.block_size);
             item_text(app, "disk", shown, "detail", text);
         }
         else

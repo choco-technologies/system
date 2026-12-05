@@ -20,23 +20,22 @@ int system_cpu_update(system_cpu_t *cpu)
     size_t thread_count = dmosi_thread_get_all(threads, capacity);
     Dmod_Timestamp_t now = Dmod_GetUptime();
     size_t count = 0;
-    uint64_t busy_us = 0;
+    uint64_t busy_ms = 0;
+    bool measured = false;
     for (size_t i = 0; i < thread_count; ++i)
     {
         dmosi_thread_info_t info;
         if (dmosi_thread_get_info(threads[i], &info) != 0 || info.state == DMOSI_THREAD_STATE_TERMINATED)
             continue;
 
-        /* Some ports report absolute runtime. Elecrow exposes cumulative usage against uptime. */
-        uint64_t active = info.runtime_ms != 0 ? info.runtime_ms * 1000 :
-                          (uint64_t)((double)info.cpu_usage * (double)now * 10.0);
-        samples[count++] = (system_cpu_sample_t){ threads[i], active };
+        measured = measured || info.runtime_ms > 0;
+        samples[count++] = (system_cpu_sample_t){ threads[i], info.runtime_ms };
         for (size_t j = 0; j < cpu->previous_count; ++j)
         {
             if (cpu->previous[j].thread == threads[i])
             {
-                if (active >= cpu->previous[j].active_us)
-                    busy_us += active - cpu->previous[j].active_us;
+                if (info.runtime_ms >= cpu->previous[j].runtime_ms)
+                    busy_ms += info.runtime_ms - cpu->previous[j].runtime_ms;
                 break;
             }
         }
@@ -45,10 +44,10 @@ int system_cpu_update(system_cpu_t *cpu)
     Dmod_Free(threads);
     Dmod_Free(cpu->previous);
     int percent = -ENODATA;
-    if (cpu->at != 0 && now > cpu->at && count > 0)
+    if (cpu->at != 0 && now > cpu->at && measured)
     {
-        uint64_t period = (now - cpu->at) * 10;
-        percent = (int)((busy_us + period / 2) / period);
+        uint64_t period = now - cpu->at;
+        percent = (int)((100 * busy_ms + period / 2) / period);
     }
     cpu->previous = samples;
     cpu->previous_count = count;

@@ -12,7 +12,7 @@
 typedef struct
 {
     dmosi_thread_t thread;
-    uint64_t active_us;
+    uint64_t runtime_ms;
 } system_cpu_sample_t;
 
 typedef struct
