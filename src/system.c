@@ -1,4 +1,5 @@
 #include "system_metrics.h"
+#include "system_cpu.h"
 #include "system_volume.h"
 #include "dmheap.h"
 #include "dmvfs.h"
@@ -10,6 +11,8 @@
 #define DISPLAY_RETRY_MS 100
 #define DISPLAY_WAIT_MS 10000
 #define REFRESH_MS 1000
+#define MODULE_PATH_LINES 9
+#define MODULE_PATH_COLUMNS 32
 
 typedef enum
 {
@@ -18,6 +21,7 @@ typedef enum
     PAGE_DISKS,
     PAGE_MODULES,
     PAGE_INFO,
+    PAGE_MODULE_DETAIL,
     PAGE_COUNT,
 } page_t;
 
@@ -26,9 +30,11 @@ typedef struct
     uint32_t claim;
     page_t page;
     system_cpu_t cpu;
+    unsigned cpu_cores;
     int32_t history[SYSTEM_GRAPH_SAMPLES];
     system_modules_t modules;
     size_t module_start;
+    size_t selected_module;
     bool modules_complete;
     Dmod_Timestamp_t last_refresh;
 } system_app_t;
@@ -158,6 +164,20 @@ static void publish_uptime(const system_app_t* app)
     put_text(app, "uptime", text);
 }
 
+/* Zero means that this firmware does not publish its scheduler topology. */
+static unsigned read_cpu_cores(void)
+{
+    const char* text = Dmod_GetEnv("DMBOOT_CPU_CORES");
+    unsigned cores = 0;
+    for (; text != NULL && *text != '\0'; ++text)
+    {
+        if (*text < '0' || *text > '9' || cores >= 64)
+            return 0;
+        cores = 10 * cores + (unsigned)(*text - '0');
+    }
+    return cores <= 64 ? cores : 0;
+}
+
 static void publish_cpu(system_app_t* app)
 {
     int usage = system_cpu_update(&app->cpu);
@@ -166,6 +186,8 @@ static void publish_cpu(system_app_t* app)
         put_text(app, "cpu.value", "—");
         return;
     }
+
+    usage = (int)system_cpu_capacity_percent((unsigned)usage, app->cpu_cores);
 
     char value[24];
     Dmod_SnPrintf(value, sizeof(value), "%d%%", usage);
@@ -207,6 +229,10 @@ static void publish_memory(const system_app_t* app, bool details)
         item_text(app, "mem", shown, "value", value);
         Dmod_SnPrintf(value, sizeof(value), "Największy wolny blok  %s", free_block);
         item_text(app, "mem", shown, "detail", value);
+        unsigned percent = (unsigned)(((uint64_t)stats.heap_size - stats.free_bytes) * 100 / stats.heap_size);
+        Dmod_SnPrintf(value, sizeof(value), "%u%%", percent);
+        item_text(app, "mem", shown, "percentText", value);
+        item_int(app, "mem", shown, "percent", (int32_t)percent);
         item_int(app, "mem", shown, "on", 1);
         ++shown;
     }
@@ -295,11 +321,112 @@ static void publish_modules(const system_app_t* app)
         }
         const system_module_t* module = &app->modules.items[index];
         item_text(app, "mod", i, "name", module->name);
-        const char* state = Dmod_GetModuleContext(module->name) != NULL ? "załadowany" : "dostępny";
+        bool loaded = Dmod_IsModuleLoaded(module->name);
+        const char* state = loaded ? (Dmod_IsModuleUsed(module->name) ? "w użyciu" : "załadowany") : "dostępny";
         Dmod_SnPrintf(label, sizeof(label), "%s  ·  %s", module->version, state);
         item_text(app, "mod", i, "detail", label);
         item_int(app, "mod", i, "on", 1);
     }
+}
+
+typedef struct
+{
+    const char* module;
+    size_t name_length;
+    uint64_t bytes;
+} module_heap_usage_t;
+
+static void count_module_block(void* address, size_t size, const char* owner, void* context)
+{
+    (void)address;
+    module_heap_usage_t* usage = context;
+    if (owner == NULL || strncmp(owner, usage->module, usage->name_length) != 0)
+        return;
+
+    /* Loader tags hold either the module name or the name plus "#<instance>". */
+    const char* suffix = owner + usage->name_length;
+    if (*suffix == '#')
+    {
+        ++suffix;
+        if (*suffix < '0' || *suffix > '9')
+            return;
+        while (*suffix >= '0' && *suffix <= '9')
+            ++suffix;
+    }
+    if (*suffix == '\0')
+        usage->bytes += size;
+}
+
+static void publish_module_runtime(const system_app_t* app)
+{
+    const system_module_t* module = &app->modules.items[app->selected_module];
+    bool loaded = Dmod_IsModuleLoaded(module->name);
+    put_text(app, "detail.loaded", loaded ? "Tak" : "Nie");
+    put_text(app, "detail.busy", loaded && Dmod_IsModuleUsed(module->name) ? "Tak" : "Nie");
+
+    module_heap_usage_t usage = { .module = module->name, .name_length = strlen(module->name) };
+    size_t pools = dmheap_get_default_context_count();
+    for (size_t i = 0; i < pools; ++i)
+    {
+        dmheap_context_t* heap = dmheap_get_default_context_at(i);
+        if (heap != NULL)
+            dmheap_for_each_used_block(heap, count_module_block, &usage);
+    }
+    char value[32];
+    format_bytes(value, sizeof(value), usage.bytes);
+    put_text(app, "detail.ram", pools != 0 ? value : "Brak danych");
+}
+
+static void publish_module_path(const system_app_t* app, const char* path)
+{
+    for (size_t i = 0; i < MODULE_PATH_LINES; ++i)
+    {
+        char line[MODULE_PATH_COLUMNS + 1];
+        size_t length = 0;
+        while (length < MODULE_PATH_COLUMNS && path[length] != '\0')
+            ++length;
+        if (length == MODULE_PATH_COLUMNS)
+        {
+            /* Keep UTF-8 characters intact across line boundaries. */
+            while (length > 0 && ((unsigned char)path[length] & 0xC0) == 0x80)
+                --length;
+        }
+        memcpy(line, path, length);
+        line[length] = '\0';
+        item_text(app, "path", i, "value", line);
+        path += length;
+    }
+}
+
+static void open_module(system_app_t* app, int32_t row)
+{
+    if (row < 0 || row >= SYSTEM_MODULE_ROWS ||
+        app->module_start + (size_t)row >= app->modules.count)
+        return;
+
+    app->selected_module = app->module_start + (size_t)row;
+    const system_module_t* module = &app->modules.items[app->selected_module];
+    put_text(app, "detail.name", module->name);
+    put_text(app, "detail.version", module->version);
+    publish_module_path(app, module->path);
+    Dmod_FileSize_t size = module->file_size;
+    Dmod_FileStat_t stat;
+    if (size == 0 && module->path[0] != '[' && Dmod_FileStat(module->path, &stat) == 0)
+        size = stat.Size;
+    char value[32];
+    format_bytes(value, sizeof(value), size);
+    put_text(app, "detail.file", size != 0 ? value : "Brak danych");
+    publish_module_runtime(app);
+    app->page = PAGE_MODULE_DETAIL;
+    app->last_refresh = Dmod_GetUptime();
+    put_int(app, "page", PAGE_MODULE_DETAIL);
+}
+
+static void close_module(system_app_t* app)
+{
+    app->page = PAGE_MODULES;
+    put_int(app, "page", PAGE_MODULES);
+    publish_modules(app);
 }
 
 static void put_env(const system_app_t* app, const char* property, const char* name)
@@ -321,10 +448,16 @@ static void select_page(system_app_t* app, page_t page)
     switch (page)
     {
         case PAGE_OVERVIEW:
+        {
+            char scope[64];
+            if (app->cpu_cores > 0)
+                Dmod_SnPrintf(scope, sizeof(scope), "Aktywne rdzenie: %u  ·  obciążenie łączne", app->cpu_cores);
+            put_text(app, "cpu.scope", app->cpu_cores > 0 ? scope : "100% odpowiada jednemu zajętemu rdzeniowi");
             publish_cpu(app);
             publish_memory(app, false);
             publish_uptime(app);
             break;
+        }
         case PAGE_MEMORY:
             publish_memory(app, true);
             break;
@@ -346,6 +479,7 @@ static void select_page(system_app_t* app, page_t page)
             put_text(app, "info.app", SYSTEM_APP_VERSION);
             publish_uptime(app);
             break;
+        case PAGE_MODULE_DETAIL:
         case PAGE_COUNT:
             break;
     }
@@ -353,8 +487,17 @@ static void select_page(system_app_t* app, page_t page)
 
 static void handle_event(system_app_t* app, const libdmview_event_t* event)
 {
-    if (strcmp(event->name, "tab") == 0 && event->value >= 0 && event->value < PAGE_COUNT)
-        select_page(app, (page_t)event->value);
+    if (strcmp(event->name, "tab") == 0 && event->value >= 0 && event->value < PAGE_MODULE_DETAIL)
+    {
+        if (app->page == PAGE_MODULE_DETAIL && event->value == PAGE_MODULES)
+            close_module(app);
+        else
+            select_page(app, (page_t)event->value);
+    }
+    else if (app->page == PAGE_MODULES && strcmp(event->name, "module.open") == 0)
+        open_module(app, event->value);
+    else if (app->page == PAGE_MODULE_DETAIL && strcmp(event->name, "module.back") == 0)
+        close_module(app);
     else if (app->page == PAGE_DISKS && strcmp(event->name, "disk.refresh") == 0)
         publish_disks(app);
     else if (app->page == PAGE_MODULES && strcmp(event->name, "module.page") == 0)
@@ -392,7 +535,7 @@ int main(int argc, char* argv[])
     char path[DMOD_MAX_FILE_PATH_LENGTH];
     if (view == NULL)
         view = find_view(path, sizeof(path));
-    system_app_t app = {0};
+    system_app_t app = { .cpu_cores = read_cpu_cores() };
     int result = claim_display(display, view, &app.claim);
     if (result != 0)
     {
@@ -424,6 +567,8 @@ int main(int argc, char* argv[])
             publish_memory(&app, true);
         else if (app.page == PAGE_INFO)
             publish_uptime(&app);
+        else if (app.page == PAGE_MODULE_DETAIL)
+            publish_module_runtime(&app);
     }
 
     Dmod_Free(app.cpu.previous);
