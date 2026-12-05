@@ -26,6 +26,8 @@ typedef struct
 {
     char name[DMOD_MAX_MODULE_NAME_LENGTH + 1];
     char version[DMOD_MAX_VERSION_LENGTH + 1];
+    char path[DMOD_MAX_PATH_LENGTH];
+    Dmod_FileSize_t file_size;
 } system_module_t;
 
 typedef struct

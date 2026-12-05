@@ -55,8 +55,10 @@ int system_cpu_update(system_cpu_t *cpu)
     return percent;
 }
 
-static bool append_module(system_modules_t *modules, size_t *capacity, const Dmod_ModuleHeader_t *header)
+static bool append_module(system_modules_t *modules, size_t *capacity,
+                          const Dmod_ModuleNode_t *node, Dmod_FileSize_t size)
 {
+    const Dmod_ModuleHeader_t *header = &node->header;
     for (size_t i = 0; i < modules->count; ++i)
     {
         if (strncmp(modules->items[i].name, header->Name, sizeof(header->Name)) == 0 &&
@@ -78,6 +80,8 @@ static bool append_module(system_modules_t *modules, size_t *capacity, const Dmo
     memset(item, 0, sizeof(*item));
     memcpy(item->name, header->Name, sizeof(header->Name));
     memcpy(item->version, header->Version, sizeof(header->Version));
+    memcpy(item->path, node->path, sizeof(item->path));
+    item->file_size = size;
     return true;
 }
 
@@ -90,9 +94,14 @@ bool system_modules_read(system_modules_t *modules)
     system_modules_t found = {0};
     size_t capacity = 0;
     bool complete = true;
+    Dmod_FileSize_t size = 0;
+#if defined(DMOD_HAS_MODULE_STORAGE_SIZE)
+    while (Dmod_ReadNextModuleWithSize(&node, &size))
+#else
     while (Dmod_ReadNextModule(&node))
+#endif
     {
-        if (node.header.Name[0] != '\0' && !append_module(&found, &capacity, &node.header))
+        if (node.header.Name[0] != '\0' && !append_module(&found, &capacity, &node, size))
         {
             complete = false;
             break;
