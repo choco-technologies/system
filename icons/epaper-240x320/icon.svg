@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- The same icon for a 1-bit e-paper: a black pulse only, no tile (thick enough for 48x48 and 24x24) -->
+  <path d="M5 34h13l7-18 10 31 8-23 5 10h11" fill="none" stroke="#000000" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
