@@ -69,7 +69,7 @@ set(DMOD_MAL_IMPLS          )
 # The page (views/system.html, with views/system.html.ini for the options of its conversion) becomes a view with the fonts and
 # images it draws: dmod converts it at build time (see "Pages" in dmod's scripts/CMakeLists.txt). The page of a kind of screen is in a
 # directory named after the screen and ending in its size, e.g. views/epaper-240x320/, with set(DMOD_ASSETS_SCREENS epaper-240x320).
-set(DMOD_ASSETS_PATHS       ${CMAKE_CURRENT_SOURCE_DIR}/views)
+set(DMOD_ASSETS_PATHS       ${CMAKE_CURRENT_SOURCE_DIR}/views ${CMAKE_CURRENT_SOURCE_DIR}/views/launch)
 
 # The icon of the application in the launcher: icons/icon.svg (the default one), icons/<screen>/icon.svg for a kind of screen
 set(DMOD_ICON_PATH          ${CMAKE_CURRENT_SOURCE_DIR}/icons)
