@@ -1,0 +1,49 @@
+.view system_splash
+.entry draw
+
+.font title, "inter-600-32"
+.font caption, "inter-400-15"
+.gradient glow, RADIAL, #38538470, #00538470
+.gradient tile, LINEAR, 145, #303946, #182533
+
+.var $center, int, 0
+.var $tile_x, int, 0
+.var $tile_y, int, 0
+.var $glow_y, int, 0
+.var $text_y, int, 0
+
+draw:
+    SET $center, $view.w
+    DIV $center, 2
+    SET $tile_x, $center
+    SUB $tile_x, 38
+    SET $tile_y, $view.h
+    DIV $tile_y, 2
+    SUB $tile_y, 91
+    SET $glow_y, $tile_y
+    ADD $glow_y, 38
+
+    BOX @background, 0, 0, $view.w, $view.h, OPAQUE
+        FILL #0D1926
+        CIRCLE $center, $glow_y, 110, glow
+        BOX @mark, $tile_x, $tile_y, 76, 76
+            RRECT 0, 0, 76, 76, 23, tile
+            RFRAME 0, 0, 76, 76, 23, 1, #516273
+
+            LINE 15, 40, 27, 40, 3, #FFC17D
+            LINE 27, 40, 34, 26, 3, #FFC17D
+            LINE 34, 26, 41, 52, 3, #FFC17D
+            LINE 41, 52, 48, 34, 3, #FFC17D
+            LINE 48, 34, 52, 40, 3, #FFC17D
+            LINE 52, 40, 61, 40, 3, #FFC17D
+            CIRCLE 15, 40, 2, #FFC17D
+            CIRCLE 61, 40, 2, #FFC17D
+        END
+
+        SET $text_y, $tile_y
+        ADD $text_y, 100
+        TEXT 0, $text_y, $view.w, 42, "System", title, #EDF6FD, CENTER
+        ADD $text_y, 50
+        TEXT 0, $text_y, $view.w, 24, "Uruchamianie…", caption, #A6C1D2, CENTER
+    END
+    RET
