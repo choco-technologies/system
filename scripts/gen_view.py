@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate views/system.html, the 480 × 700 view rented from PhoneUI."""
+"""Generate views/480x800/system.html, the 480 × 700 view rented from PhoneUI (scripts/scale_view.py makes the 800x1280 one of it)."""
 
 TABS = ['Przegląd', 'Pamięć', 'Dyski', 'Moduły', 'Informacje']
 CPU_SAMPLES = 16
@@ -13,7 +13,7 @@ print('''<!doctype html>
 <head>
 <meta charset="utf-8">
 <title>System</title>
-<link rel="stylesheet" href="fonts/inter.css">
+<link rel="stylesheet" href="../../assets/fonts/inter.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#0d1926;color:#edf6fd;font:16px Inter,sans-serif}
@@ -162,7 +162,7 @@ for i in range(MODULE_PATH_LINES):
 print('''  </div>
 </div>
 </div>
-<script src="dmod.js"></script>
+<script src="../../assets/dmod.js"></script>
 <script>
 /* Runtime strings use this glyph set in addition to the text in the HTML. */
 const CHARS = ' 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+,-./:;=?@[]_{}…·—–←→ĄĆĘŁŃÓŚŹŻąćęłńóśźż';

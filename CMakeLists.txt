@@ -66,10 +66,13 @@ set(DMOD_DMR_PATH           ${CMAKE_CURRENT_SOURCE_DIR}/system.dmr)
 # List of MAL interfaces implemented by this module (leave empty if none)
 set(DMOD_MAL_IMPLS          )
 
-# The page (views/system.html, with views/system.html.ini for the options of its conversion) becomes a view with the fonts and
-# images it draws: dmod converts it at build time (see "Pages" in dmod's scripts/CMakeLists.txt). The page of a kind of screen is in a
-# directory named after the screen and ending in its size, e.g. views/epaper-240x320/, with set(DMOD_ASSETS_SCREENS epaper-240x320).
+# The page of a kind of screen (views/<screen>/system.html, with its .ini for the options of the conversion) becomes a view with the
+# fonts and images it draws, and the splash view of the screen (views/launch/<screen>/splash.dmvs: a directory of its own - the files
+# next to a page are not taken) joins it: dmod converts them at build time (see "Pages" in dmod's scripts/CMakeLists.txt). The screens:
+# 480x800 (the rent of phoneui, 480 x 700 - the default one) and 800x1280 (800 x 1120, made of the 480x800 page by
+# scripts/scale_view.py); the fonts and the script of the pages are in assets/.
 set(DMOD_ASSETS_PATHS       ${CMAKE_CURRENT_SOURCE_DIR}/views ${CMAKE_CURRENT_SOURCE_DIR}/views/launch)
+set(DMOD_ASSETS_SCREENS     480x800 800x1280)
 
 # The icon of the application in the launcher: icons/icon.svg (the default one), icons/<screen>/icon.svg for a kind of screen
 set(DMOD_ICON_PATH          ${CMAKE_CURRENT_SOURCE_DIR}/icons)
