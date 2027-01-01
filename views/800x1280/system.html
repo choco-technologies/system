@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>System</title>
+<link rel="stylesheet" href="../../assets/fonts/inter.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d1926;color:#edf6fd;font:26px Inter,sans-serif}
+#screen{position:relative;width:800px;height:1120px;overflow:hidden;background:#0d1926}
+.title{position:absolute;left:40px;top:27px;width:720px;height:69px;font-size:51px;font-weight:600;line-height:69px}
+.tab{position:absolute;top:120px;width:138px;height:74px;border-radius:19px;background:#172b3b;text-align:center;line-height:74px;color:#bad0df;font-size:19px;font-weight:600}
+.tab.selected,.tab:active{background:#24514f;color:#c3ffe8}
+.page{position:absolute;left:33px;top:229px;width:733px;height:856px}
+.inactive{opacity:0;pointer-events:none}
+.card,.row{position:absolute;left:0;width:733px;border-radius:26px;background:#142839;border:2px solid #264153}
+.caption,.label,.muted,.large,.detail{position:absolute;white-space:nowrap;overflow:hidden}
+.caption{height:32px;font-size:19px;font-weight:600;line-height:30px;color:#a6c1d2}
+.label{height:42px;font-size:29px;font-weight:600;line-height:40px}
+.muted{height:35px;font-size:21px;line-height:34px;color:#a6c1d2}
+.large{height:67px;font-size:46px;font-weight:600;line-height:66px}
+.detail{height:37px;font-size:24px;line-height:35px;color:#d4e5ef}
+.graph-cell{position:absolute;width:27px;height:19px;border-radius:5px;background:#203d4b}
+.graph-cell.on{background:#60e0b8}
+.axis{position:absolute;width:63px;height:29px;color:#a6c1d2;font-size:18px;line-height:29px;text-align:right}
+.pool-track{position:absolute;left:27px;top:106px;width:667px;height:8px;border-radius:3px;background:#284355;overflow:hidden}
+.pool-piece{position:absolute;top:0;width:67px;height:8px;opacity:0;background:#60e0b8}
+.pool-piece.on{opacity:1}
+.meter{position:absolute;top:142px;width:58px;height:11px;border-radius:5px;background:#284355}
+.meter.on{background:#60e0b8}
+.row{height:112px}
+.toolbar{position:absolute;left:0;top:0;width:733px;height:66px}
+.action{position:absolute;width:167px;height:59px;border-radius:18px;background:#224256;text-align:center;font-size:21px;font-weight:600;line-height:59px}
+.action:active{background:#356e6c}
+.action.disabled{opacity:.42}
+#module-list{position:absolute;left:0;top:75px;width:733px;height:670px;overflow-y:auto;overflow-x:hidden}
+.module-content{position:relative;width:733px;height:1056px}
+.module-row{height:82px}
+.module-hit{position:absolute;left:0;top:0;width:730px;height:78px;border-radius:24px}
+.module-hit:active{background:#68e0b83b}
+.path-line{position:absolute;left:27px;width:680px;height:27px;font-size:21px;line-height:27px;color:#d4e5ef;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="screen">
+<div class="title">System</div>
+<div id="tab0" class="tab selected" style="left:33px">Przegląd</div>
+<div id="tab1" class="tab" style="left:182px">Pamięć</div>
+<div id="tab2" class="tab" style="left:330px">Dyski</div>
+<div id="tab3" class="tab" style="left:478px">Moduły</div>
+<div id="tab4" class="tab" style="left:627px">Informacje</div>
+<div class="page" id="page0">
+  <div class="card" style="top:0;height:413px">
+    <div class="caption" style="left:32px;top:24px;width:433px">OBCIĄŻENIE CPU</div>
+    <div class="large" id="cpu-value" style="left:32px;top:59px;width:333px">—</div>
+    <div class="muted" id="cpu-scope" style="left:32px;top:131px;width:658px">100% odpowiada jednemu zajętemu rdzeniowi</div>
+    <div class="axis" style="left:15px;top:186px">100%</div>
+    <div class="axis" style="left:15px;top:248px">50%</div>
+    <div class="axis" style="left:15px;top:309px">0%</div>
+    <div class="graph-cell" id="g0-0" style="left:102px;top:301px"></div>
+    <div class="graph-cell" id="g0-1" style="left:102px;top:275px"></div>
+    <div class="graph-cell" id="g0-2" style="left:102px;top:250px"></div>
+    <div class="graph-cell" id="g0-3" style="left:102px;top:224px"></div>
+    <div class="graph-cell" id="g0-4" style="left:102px;top:198px"></div>
+    <div class="graph-cell" id="g1-0" style="left:140px;top:301px"></div>
+    <div class="graph-cell" id="g1-1" style="left:140px;top:275px"></div>
+    <div class="graph-cell" id="g1-2" style="left:140px;top:250px"></div>
+    <div class="graph-cell" id="g1-3" style="left:140px;top:224px"></div>
+    <div class="graph-cell" id="g1-4" style="left:140px;top:198px"></div>
+    <div class="graph-cell" id="g2-0" style="left:178px;top:301px"></div>
+    <div class="graph-cell" id="g2-1" style="left:178px;top:275px"></div>
+    <div class="graph-cell" id="g2-2" style="left:178px;top:250px"></div>
+    <div class="graph-cell" id="g2-3" style="left:178px;top:224px"></div>
+    <div class="graph-cell" id="g2-4" style="left:178px;top:198px"></div>
+    <div class="graph-cell" id="g3-0" style="left:217px;top:301px"></div>
+    <div class="graph-cell" id="g3-1" style="left:217px;top:275px"></div>
+    <div class="graph-cell" id="g3-2" style="left:217px;top:250px"></div>
+    <div class="graph-cell" id="g3-3" style="left:217px;top:224px"></div>
+    <div class="graph-cell" id="g3-4" style="left:217px;top:198px"></div>
+    <div class="graph-cell" id="g4-0" style="left:255px;top:301px"></div>
+    <div class="graph-cell" id="g4-1" style="left:255px;top:275px"></div>
+    <div class="graph-cell" id="g4-2" style="left:255px;top:250px"></div>
+    <div class="graph-cell" id="g4-3" style="left:255px;top:224px"></div>
+    <div class="graph-cell" id="g4-4" style="left:255px;top:198px"></div>
+    <div class="graph-cell" id="g5-0" style="left:293px;top:301px"></div>
+    <div class="graph-cell" id="g5-1" style="left:293px;top:275px"></div>
+    <div class="graph-cell" id="g5-2" style="left:293px;top:250px"></div>
+    <div class="graph-cell" id="g5-3" style="left:293px;top:224px"></div>
+    <div class="graph-cell" id="g5-4" style="left:293px;top:198px"></div>
+    <div class="graph-cell" id="g6-0" style="left:332px;top:301px"></div>
+    <div class="graph-cell" id="g6-1" style="left:332px;top:275px"></div>
+    <div class="graph-cell" id="g6-2" style="left:332px;top:250px"></div>
+    <div class="graph-cell" id="g6-3" style="left:332px;top:224px"></div>
+    <div class="graph-cell" id="g6-4" style="left:332px;top:198px"></div>
+    <div class="graph-cell" id="g7-0" style="left:370px;top:301px"></div>
+    <div class="graph-cell" id="g7-1" style="left:370px;top:275px"></div>
+    <div class="graph-cell" id="g7-2" style="left:370px;top:250px"></div>
+    <div class="graph-cell" id="g7-3" style="left:370px;top:224px"></div>
+    <div class="graph-cell" id="g7-4" style="left:370px;top:198px"></div>
+    <div class="graph-cell" id="g8-0" style="left:408px;top:301px"></div>
+    <div class="graph-cell" id="g8-1" style="left:408px;top:275px"></div>
+    <div class="graph-cell" id="g8-2" style="left:408px;top:250px"></div>
+    <div class="graph-cell" id="g8-3" style="left:408px;top:224px"></div>
+    <div class="graph-cell" id="g8-4" style="left:408px;top:198px"></div>
+    <div class="graph-cell" id="g9-0" style="left:447px;top:301px"></div>
+    <div class="graph-cell" id="g9-1" style="left:447px;top:275px"></div>
+    <div class="graph-cell" id="g9-2" style="left:447px;top:250px"></div>
+    <div class="graph-cell" id="g9-3" style="left:447px;top:224px"></div>
+    <div class="graph-cell" id="g9-4" style="left:447px;top:198px"></div>
+    <div class="graph-cell" id="g10-0" style="left:485px;top:301px"></div>
+    <div class="graph-cell" id="g10-1" style="left:485px;top:275px"></div>
+    <div class="graph-cell" id="g10-2" style="left:485px;top:250px"></div>
+    <div class="graph-cell" id="g10-3" style="left:485px;top:224px"></div>
+    <div class="graph-cell" id="g10-4" style="left:485px;top:198px"></div>
+    <div class="graph-cell" id="g11-0" style="left:523px;top:301px"></div>
+    <div class="graph-cell" id="g11-1" style="left:523px;top:275px"></div>
+    <div class="graph-cell" id="g11-2" style="left:523px;top:250px"></div>
+    <div class="graph-cell" id="g11-3" style="left:523px;top:224px"></div>
+    <div class="graph-cell" id="g11-4" style="left:523px;top:198px"></div>
+    <div class="graph-cell" id="g12-0" style="left:562px;top:301px"></div>
+    <div class="graph-cell" id="g12-1" style="left:562px;top:275px"></div>
+    <div class="graph-cell" id="g12-2" style="left:562px;top:250px"></div>
+    <div class="graph-cell" id="g12-3" style="left:562px;top:224px"></div>
+    <div class="graph-cell" id="g12-4" style="left:562px;top:198px"></div>
+    <div class="graph-cell" id="g13-0" style="left:600px;top:301px"></div>
+    <div class="graph-cell" id="g13-1" style="left:600px;top:275px"></div>
+    <div class="graph-cell" id="g13-2" style="left:600px;top:250px"></div>
+    <div class="graph-cell" id="g13-3" style="left:600px;top:224px"></div>
+    <div class="graph-cell" id="g13-4" style="left:600px;top:198px"></div>
+    <div class="graph-cell" id="g14-0" style="left:638px;top:301px"></div>
+    <div class="graph-cell" id="g14-1" style="left:638px;top:275px"></div>
+    <div class="graph-cell" id="g14-2" style="left:638px;top:250px"></div>
+    <div class="graph-cell" id="g14-3" style="left:638px;top:224px"></div>
+    <div class="graph-cell" id="g14-4" style="left:638px;top:198px"></div>
+    <div class="graph-cell" id="g15-0" style="left:677px;top:301px"></div>
+    <div class="graph-cell" id="g15-1" style="left:677px;top:275px"></div>
+    <div class="graph-cell" id="g15-2" style="left:677px;top:250px"></div>
+    <div class="graph-cell" id="g15-3" style="left:677px;top:224px"></div>
+    <div class="graph-cell" id="g15-4" style="left:677px;top:198px"></div>
+    <div class="muted" style="left:102px;top:325px;width:265px">15 s temu</div>
+    <div class="muted" style="left:578px;top:325px;width:125px;text-align:right">Teraz</div>
+    <div class="muted" style="left:32px;top:366px;width:685px">Kolumna to 1 s · segment to 20 punktów procentowych</div>
+  </div>
+  <div class="card" style="top:435px;height:182px">
+    <div class="caption" style="left:32px;top:22px;width:600px">UŻYCIE PAMIĘCI ALOKATORA</div>
+    <div class="large" id="mem-total" style="left:32px;top:54px;width:663px">Brak danych</div>
+    <div class="meter" id="meter0" style="left:32px"></div>
+    <div class="meter" id="meter1" style="left:98px"></div>
+    <div class="meter" id="meter2" style="left:165px"></div>
+    <div class="meter" id="meter3" style="left:232px"></div>
+    <div class="meter" id="meter4" style="left:298px"></div>
+    <div class="meter" id="meter5" style="left:365px"></div>
+    <div class="meter" id="meter6" style="left:432px"></div>
+    <div class="meter" id="meter7" style="left:498px"></div>
+    <div class="meter" id="meter8" style="left:565px"></div>
+    <div class="meter" id="meter9" style="left:632px"></div>
+  </div>
+  <div class="card" style="top:640px;height:150px">
+    <div class="caption" style="left:32px;top:21px;width:467px">CZAS PRACY</div>
+    <div class="large" id="overview-uptime" style="left:32px;top:53px;width:663px">0h 00m 00s</div>
+  </div>
+</div>
+<div class="page inactive" id="page1">
+  <div class="label" id="mem-status" style="left:20px;top:5px;width:683px">Brak dostępnych statystyk pamięci</div>
+  <div class="row inactive" id="mem0" style="top:0px;height:128px">
+    <div class="label" id="mem0-name" style="left:27px;top:10px;width:517px">Pula pamięci</div>
+    <div class="label" id="mem0-percent" style="left:560px;top:10px;width:133px;text-align:right">100%</div>
+    <div class="detail" id="mem0-value" style="left:27px;top:45px;width:583px">0 KiB wolne z 0 KiB</div>
+    <div class="muted" id="mem0-detail" style="left:27px;top:70px;width:667px">Największy wolny blok  0 KiB</div>
+    <div class="pool-track">
+      <div class="pool-piece" id="pool0-0" style="left:0px"></div>
+      <div class="pool-piece" id="pool0-1" style="left:67px"></div>
+      <div class="pool-piece" id="pool0-2" style="left:133px"></div>
+      <div class="pool-piece" id="pool0-3" style="left:200px"></div>
+      <div class="pool-piece" id="pool0-4" style="left:267px"></div>
+      <div class="pool-piece" id="pool0-5" style="left:333px"></div>
+      <div class="pool-piece" id="pool0-6" style="left:400px"></div>
+      <div class="pool-piece" id="pool0-7" style="left:467px"></div>
+      <div class="pool-piece" id="pool0-8" style="left:533px"></div>
+      <div class="pool-piece" id="pool0-9" style="left:600px"></div>
+    </div>
+  </div>
+  <div class="row inactive" id="mem1" style="top:136px;height:128px">
+    <div class="label" id="mem1-name" style="left:27px;top:10px;width:517px">Pula pamięci</div>
+    <div class="label" id="mem1-percent" style="left:560px;top:10px;width:133px;text-align:right">100%</div>
+    <div class="detail" id="mem1-value" style="left:27px;top:45px;width:583px">0 KiB wolne z 0 KiB</div>
+    <div class="muted" id="mem1-detail" style="left:27px;top:70px;width:667px">Największy wolny blok  0 KiB</div>
+    <div class="pool-track">
+      <div class="pool-piece" id="pool1-0" style="left:0px"></div>
+      <div class="pool-piece" id="pool1-1" style="left:67px"></div>
+      <div class="pool-piece" id="pool1-2" style="left:133px"></div>
+      <div class="pool-piece" id="pool1-3" style="left:200px"></div>
+      <div class="pool-piece" id="pool1-4" style="left:267px"></div>
+      <div class="pool-piece" id="pool1-5" style="left:333px"></div>
+      <div class="pool-piece" id="pool1-6" style="left:400px"></div>
+      <div class="pool-piece" id="pool1-7" style="left:467px"></div>
+      <div class="pool-piece" id="pool1-8" style="left:533px"></div>
+      <div class="pool-piece" id="pool1-9" style="left:600px"></div>
+    </div>
+  </div>
+  <div class="row inactive" id="mem2" style="top:272px;height:128px">
+    <div class="label" id="mem2-name" style="left:27px;top:10px;width:517px">Pula pamięci</div>
+    <div class="label" id="mem2-percent" style="left:560px;top:10px;width:133px;text-align:right">100%</div>
+    <div class="detail" id="mem2-value" style="left:27px;top:45px;width:583px">0 KiB wolne z 0 KiB</div>
+    <div class="muted" id="mem2-detail" style="left:27px;top:70px;width:667px">Największy wolny blok  0 KiB</div>
+    <div class="pool-track">
+      <div class="pool-piece" id="pool2-0" style="left:0px"></div>
+      <div class="pool-piece" id="pool2-1" style="left:67px"></div>
+      <div class="pool-piece" id="pool2-2" style="left:133px"></div>
+      <div class="pool-piece" id="pool2-3" style="left:200px"></div>
+      <div class="pool-piece" id="pool2-4" style="left:267px"></div>
+      <div class="pool-piece" id="pool2-5" style="left:333px"></div>
+      <div class="pool-piece" id="pool2-6" style="left:400px"></div>
+      <div class="pool-piece" id="pool2-7" style="left:467px"></div>
+      <div class="pool-piece" id="pool2-8" style="left:533px"></div>
+      <div class="pool-piece" id="pool2-9" style="left:600px"></div>
+    </div>
+  </div>
+  <div class="row inactive" id="mem3" style="top:408px;height:128px">
+    <div class="label" id="mem3-name" style="left:27px;top:10px;width:517px">Pula pamięci</div>
+    <div class="label" id="mem3-percent" style="left:560px;top:10px;width:133px;text-align:right">100%</div>
+    <div class="detail" id="mem3-value" style="left:27px;top:45px;width:583px">0 KiB wolne z 0 KiB</div>
+    <div class="muted" id="mem3-detail" style="left:27px;top:70px;width:667px">Największy wolny blok  0 KiB</div>
+    <div class="pool-track">
+      <div class="pool-piece" id="pool3-0" style="left:0px"></div>
+      <div class="pool-piece" id="pool3-1" style="left:67px"></div>
+      <div class="pool-piece" id="pool3-2" style="left:133px"></div>
+      <div class="pool-piece" id="pool3-3" style="left:200px"></div>
+      <div class="pool-piece" id="pool3-4" style="left:267px"></div>
+      <div class="pool-piece" id="pool3-5" style="left:333px"></div>
+      <div class="pool-piece" id="pool3-6" style="left:400px"></div>
+      <div class="pool-piece" id="pool3-7" style="left:467px"></div>
+      <div class="pool-piece" id="pool3-8" style="left:533px"></div>
+      <div class="pool-piece" id="pool3-9" style="left:600px"></div>
+    </div>
+  </div>
+  <div class="row inactive" id="mem4" style="top:544px;height:128px">
+    <div class="label" id="mem4-name" style="left:27px;top:10px;width:517px">Pula pamięci</div>
+    <div class="label" id="mem4-percent" style="left:560px;top:10px;width:133px;text-align:right">100%</div>
+    <div class="detail" id="mem4-value" style="left:27px;top:45px;width:583px">0 KiB wolne z 0 KiB</div>
+    <div class="muted" id="mem4-detail" style="left:27px;top:70px;width:667px">Największy wolny blok  0 KiB</div>
+    <div class="pool-track">
+      <div class="pool-piece" id="pool4-0" style="left:0px"></div>
+      <div class="pool-piece" id="pool4-1" style="left:67px"></div>
+      <div class="pool-piece" id="pool4-2" style="left:133px"></div>
+      <div class="pool-piece" id="pool4-3" style="left:200px"></div>
+      <div class="pool-piece" id="pool4-4" style="left:267px"></div>
+      <div class="pool-piece" id="pool4-5" style="left:333px"></div>
+      <div class="pool-piece" id="pool4-6" style="left:400px"></div>
+      <div class="pool-piece" id="pool4-7" style="left:467px"></div>
+      <div class="pool-piece" id="pool4-8" style="left:533px"></div>
+      <div class="pool-piece" id="pool4-9" style="left:600px"></div>
+    </div>
+  </div>
+  <div class="row inactive" id="mem5" style="top:680px;height:128px">
+    <div class="label" id="mem5-name" style="left:27px;top:10px;width:517px">Pula pamięci</div>
+    <div class="label" id="mem5-percent" style="left:560px;top:10px;width:133px;text-align:right">100%</div>
+    <div class="detail" id="mem5-value" style="left:27px;top:45px;width:583px">0 KiB wolne z 0 KiB</div>
+    <div class="muted" id="mem5-detail" style="left:27px;top:70px;width:667px">Największy wolny blok  0 KiB</div>
+    <div class="pool-track">
+      <div class="pool-piece" id="pool5-0" style="left:0px"></div>
+      <div class="pool-piece" id="pool5-1" style="left:67px"></div>
+      <div class="pool-piece" id="pool5-2" style="left:133px"></div>
+      <div class="pool-piece" id="pool5-3" style="left:200px"></div>
+      <div class="pool-piece" id="pool5-4" style="left:267px"></div>
+      <div class="pool-piece" id="pool5-5" style="left:333px"></div>
+      <div class="pool-piece" id="pool5-6" style="left:400px"></div>
+      <div class="pool-piece" id="pool5-7" style="left:467px"></div>
+      <div class="pool-piece" id="pool5-8" style="left:533px"></div>
+      <div class="pool-piece" id="pool5-9" style="left:600px"></div>
+    </div>
+  </div>
+</div>
+<div class="page inactive" id="page2">
+  <div class="toolbar">
+    <div class="label" style="left:7px;top:10px;width:533px">Zamontowane nośniki</div>
+    <div class="action" id="disk-refresh" style="left:567px;top:0">Odśwież</div>
+  </div>
+  <div class="muted" id="disk-status" style="left:20px;top:91px;width:687px">Brak zamontowanych nośników</div>
+  <div class="row inactive" id="disk0" style="top:77px;height:141px">
+    <div class="label" id="disk0-name" style="left:27px;top:16px;width:653px">/mnt/vol</div>
+    <div class="detail" id="disk0-value" style="left:27px;top:56px;width:680px">0 MiB wolne z 0 MiB</div>
+    <div class="muted" id="disk0-detail" style="left:27px;top:88px;width:680px">0% zajęte  ·  blok 4096 B</div>
+  </div>
+  <div class="row inactive" id="disk1" style="top:240px;height:141px">
+    <div class="label" id="disk1-name" style="left:27px;top:16px;width:653px">/mnt/vol</div>
+    <div class="detail" id="disk1-value" style="left:27px;top:56px;width:680px">0 MiB wolne z 0 MiB</div>
+    <div class="muted" id="disk1-detail" style="left:27px;top:88px;width:680px">0% zajęte  ·  blok 4096 B</div>
+  </div>
+  <div class="row inactive" id="disk2" style="top:403px;height:141px">
+    <div class="label" id="disk2-name" style="left:27px;top:16px;width:653px">/mnt/vol</div>
+    <div class="detail" id="disk2-value" style="left:27px;top:56px;width:680px">0 MiB wolne z 0 MiB</div>
+    <div class="muted" id="disk2-detail" style="left:27px;top:88px;width:680px">0% zajęte  ·  blok 4096 B</div>
+  </div>
+  <div class="row inactive" id="disk3" style="top:566px;height:141px">
+    <div class="label" id="disk3-name" style="left:27px;top:16px;width:653px">/mnt/vol</div>
+    <div class="detail" id="disk3-value" style="left:27px;top:56px;width:680px">0 MiB wolne z 0 MiB</div>
+    <div class="muted" id="disk3-detail" style="left:27px;top:88px;width:680px">0% zajęte  ·  blok 4096 B</div>
+  </div>
+</div>
+<div class="page inactive" id="page3">
+  <div class="toolbar">
+    <div class="label" style="left:7px;top:10px;width:433px">Katalog modułów</div>
+    <div class="muted" id="module-range" style="left:433px;top:14px;width:293px;text-align:right">Odczyt modułów…</div>
+  </div>
+  <div id="module-list"><div class="module-content">
+    <div class="row module-row inactive" id="mod0" style="top:0px">
+      <div class="label" id="mod0-name" style="left:25px;top:3px;width:668px">system</div>
+      <div class="muted" id="mod0-detail" style="left:25px;top:38px;width:612px">0.1.0  ·  załadowany</div>
+      <div class="label" style="left:652px;top:19px;width:43px">→</div>
+      <div class="module-hit" id="mod0-hit"></div>
+    </div>
+    <div class="row module-row inactive" id="mod1" style="top:88px">
+      <div class="label" id="mod1-name" style="left:25px;top:3px;width:668px">system</div>
+      <div class="muted" id="mod1-detail" style="left:25px;top:38px;width:612px">0.1.0  ·  załadowany</div>
+      <div class="label" style="left:652px;top:19px;width:43px">→</div>
+      <div class="module-hit" id="mod1-hit"></div>
+    </div>
+    <div class="row module-row inactive" id="mod2" style="top:176px">
+      <div class="label" id="mod2-name" style="left:25px;top:3px;width:668px">system</div>
+      <div class="muted" id="mod2-detail" style="left:25px;top:38px;width:612px">0.1.0  ·  załadowany</div>
+      <div class="label" style="left:652px;top:19px;width:43px">→</div>
+      <div class="module-hit" id="mod2-hit"></div>
+    </div>
+    <div class="row module-row inactive" id="mod3" style="top:264px">
+      <div class="label" id="mod3-name" style="left:25px;top:3px;width:668px">system</div>
+      <div class="muted" id="mod3-detail" style="left:25px;top:38px;width:612px">0.1.0  ·  załadowany</div>
+      <div class="label" style="left:652px;top:19px;width:43px">→</div>
+      <div class="module-hit" id="mod3-hit"></div>
+    </div>
+    <div class="row module-row inactive" id="mod4" style="top:352px">
+      <div class="label" id="mod4-name" style="left:25px;top:3px;width:668px">system</div>
+      <div class="muted" id="mod4-detail" style="left:25px;top:38px;width:612px">0.1.0  ·  załadowany</div>
+      <div class="label" style="left:652px;top:19px;width:43px">→</div>
+      <div class="module-hit" id="mod4-hit"></div>
+    </div>
+    <div class="row module-row inactive" id="mod5" style="top:440px">
+      <div class="label" id="mod5-name" style="left:25px;top:3px;width:668px">system</div>
+      <div class="muted" id="mod5-detail" style="left:25px;top:38px;width:612px">0.1.0  ·  załadowany</div>
+      <div class="label" style="left:652px;top:19px;width:43px">→</div>
+      <div class="module-hit" id="mod5-hit"></div>
+    </div>
+    <div class="row module-row inactive" id="mod6" style="top:528px">
+      <div class="label" id="mod6-name" style="left:25px;top:3px;width:668px">system</div>
+      <div class="muted" id="mod6-detail" style="left:25px;top:38px;width:612px">0.1.0  ·  załadowany</div>
+      <div class="label" style="left:652px;top:19px;width:43px">→</div>
+      <div class="module-hit" id="mod6-hit"></div>
+    </div>
+    <div class="row module-row inactive" id="mod7" style="top:616px">
+      <div class="label" id="mod7-name" style="left:25px;top:3px;width:668px">system</div>
+      <div class="muted" id="mod7-detail" style="left:25px;top:38px;width:612px">0.1.0  ·  załadowany</div>
+      <div class="label" style="left:652px;top:19px;width:43px">→</div>
+      <div class="module-hit" id="mod7-hit"></div>
+    </div>
+    <div class="row module-row inactive" id="mod8" style="top:704px">
+      <div class="label" id="mod8-name" style="left:25px;top:3px;width:668px">system</div>
+      <div class="muted" id="mod8-detail" style="left:25px;top:38px;width:612px">0.1.0  ·  załadowany</div>
+      <div class="label" style="left:652px;top:19px;width:43px">→</div>
+      <div class="module-hit" id="mod8-hit"></div>
+    </div>
+    <div class="row module-row inactive" id="mod9" style="top:792px">
+      <div class="label" id="mod9-name" style="left:25px;top:3px;width:668px">system</div>
+      <div class="muted" id="mod9-detail" style="left:25px;top:38px;width:612px">0.1.0  ·  załadowany</div>
+      <div class="label" style="left:652px;top:19px;width:43px">→</div>
+      <div class="module-hit" id="mod9-hit"></div>
+    </div>
+    <div class="row module-row inactive" id="mod10" style="top:880px">
+      <div class="label" id="mod10-name" style="left:25px;top:3px;width:668px">system</div>
+      <div class="muted" id="mod10-detail" style="left:25px;top:38px;width:612px">0.1.0  ·  załadowany</div>
+      <div class="label" style="left:652px;top:19px;width:43px">→</div>
+      <div class="module-hit" id="mod10-hit"></div>
+    </div>
+    <div class="row module-row inactive" id="mod11" style="top:968px">
+      <div class="label" id="mod11-name" style="left:25px;top:3px;width:668px">system</div>
+      <div class="muted" id="mod11-detail" style="left:25px;top:38px;width:612px">0.1.0  ·  załadowany</div>
+      <div class="label" style="left:652px;top:19px;width:43px">→</div>
+      <div class="module-hit" id="mod11-hit"></div>
+    </div>
+  </div></div>
+  <div class="action disabled" id="module-prev" style="left:0;top:765px">← Wstecz</div>
+  <div class="action disabled" id="module-next" style="left:567px;top:765px">Dalej →</div>
+</div>
+<div class="page inactive" id="page4">
+  <div class="row" style="top:0px">
+    <div class="caption" style="left:27px;top:13px;width:667px">Płyta</div>
+    <div class="label" id="info-board" style="left:27px;top:48px;width:678px">Brak danych</div>
+  </div>
+  <div class="row" style="top:130px">
+    <div class="caption" style="left:27px;top:13px;width:667px">Procesor</div>
+    <div class="label" id="info-mcu" style="left:27px;top:48px;width:678px">Brak danych</div>
+  </div>
+  <div class="row" style="top:259px">
+    <div class="caption" style="left:27px;top:13px;width:667px">Identyfikator obrazu</div>
+    <div class="label" id="info-build" style="left:27px;top:48px;width:678px">Brak danych</div>
+  </div>
+  <div class="row" style="top:389px">
+    <div class="caption" style="left:27px;top:13px;width:667px">Wersja DMOD</div>
+    <div class="label" id="info-dmod" style="left:27px;top:48px;width:678px">Brak danych</div>
+  </div>
+  <div class="row" style="top:518px">
+    <div class="caption" style="left:27px;top:13px;width:667px">Wersja aplikacji System</div>
+    <div class="label" id="info-app" style="left:27px;top:48px;width:678px">Brak danych</div>
+  </div>
+  <div class="row" style="top:648px">
+    <div class="caption" style="left:27px;top:13px;width:667px">Czas pracy</div>
+    <div class="label" id="info-uptime" style="left:27px;top:48px;width:678px">Brak danych</div>
+  </div>
+</div>
+<div class="page inactive" id="page5">
+  <div class="action" id="module-back" style="left:0;top:0;width:237px">← Moduły</div>
+  <div class="label" id="detail-name" style="left:0;top:88px;width:733px">Nazwa modułu</div>
+  <div class="muted" id="detail-version" style="left:0;top:133px;width:733px">Wersja</div>
+  <div class="card" style="top:194px;height:181px">
+    <div class="caption" style="left:27px;top:16px;width:302px">ZAŁADOWANY</div>
+    <div class="label" id="detail-loaded" style="left:27px;top:45px;width:302px">Tak</div>
+    <div class="caption" style="left:367px;top:16px;width:323px">W UŻYCIU</div>
+    <div class="label" id="detail-busy" style="left:367px;top:45px;width:323px">Tak</div>
+    <div class="caption" style="left:27px;top:98px;width:302px">ROZMIAR PLIKU</div>
+    <div class="label" id="detail-file" style="left:27px;top:125px;width:302px">0 KiB</div>
+    <div class="caption" style="left:367px;top:98px;width:323px">PRZYPISANY RAM</div>
+    <div class="label" id="detail-ram" style="left:367px;top:125px;width:323px">0 KiB</div>
+  </div>
+  <div class="card" style="top:395px;height:304px">
+    <div class="caption" style="left:27px;top:16px;width:677px">LOKALIZACJA</div>
+    <div class="path-line" id="detail-path0" style="top:50px">/ścieżka/moduł.dmfc</div>
+    <div class="path-line" id="detail-path1" style="top:77px">/ścieżka/moduł.dmfc</div>
+    <div class="path-line" id="detail-path2" style="top:104px">/ścieżka/moduł.dmfc</div>
+    <div class="path-line" id="detail-path3" style="top:131px">/ścieżka/moduł.dmfc</div>
+    <div class="path-line" id="detail-path4" style="top:158px">/ścieżka/moduł.dmfc</div>
+    <div class="path-line" id="detail-path5" style="top:186px">/ścieżka/moduł.dmfc</div>
+    <div class="path-line" id="detail-path6" style="top:213px">/ścieżka/moduł.dmfc</div>
+    <div class="path-line" id="detail-path7" style="top:240px">/ścieżka/moduł.dmfc</div>
+    <div class="path-line" id="detail-path8" style="top:267px">/ścieżka/moduł.dmfc</div>
+  </div>
+</div>
+</div>
+<script src="../../assets/dmod.js"></script>
+<script>
+/* Runtime strings use this glyph set in addition to the text in the HTML. */
+const CHARS = ' 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+,-./:;=?@[]_{}…·—–←→ĄĆĘŁŃÓŚŹŻąćęłńóśźż';
+function shown(element, visible) {
+    if (visible) element.classList.remove('inactive');
+    else element.classList.add('inactive');
+}
+function selected(element, active) {
+    if (active) element.classList.add('on');
+    else element.classList.remove('on');
+}
+function text(id, property, initial) {
+    const element = document.getElementById(id);
+    dmod.prop(property, initial);
+    dmod.onchange(property, () => element.innerText = dmod.get(property));
+}
+function button(id, event, value) {
+    document.getElementById(id).addEventListener('click', () => dmod.emit(event, value));
+}
+function dataRow(id) {
+    const element = document.getElementById(id);
+    dmod.prop(id + '.on', 0);
+    dmod.onchange(id + '.on', () => shown(element, dmod.get(id + '.on')));
+    text(id + '-name', id + '.name', '');
+    text(id + '-detail', id + '.detail', '');
+}
+
+dmod.prop('page', 0);
+function bindTab(i) {
+    const tab = document.getElementById('tab' + i);
+    const page = document.getElementById('page' + i);
+    tab.addEventListener('click', () => dmod.emit('tab', i));
+    dmod.onchange('page', () => {
+        const index = dmod.get('page');
+        shown(page, index === i);
+        if (index === i || (index === 5 && i === 3)) tab.classList.add('selected');
+        else tab.classList.remove('selected');
+    });
+}
+bindTab(0);
+bindTab(1);
+bindTab(2);
+bindTab(3);
+bindTab(4);
+
+text('cpu-value', 'cpu.value', '—');
+text('cpu-scope', 'cpu.scope', '100% odpowiada jednemu zajętemu rdzeniowi');
+const moduleDetail = document.getElementById('page5');
+dmod.onchange('page', () => shown(moduleDetail, dmod.get('page') === 5));
+button('module-back', 'module.back', 0);
+text('detail-name', 'detail.name', 'Nazwa modułu');
+text('detail-version', 'detail.version', 'Wersja');
+text('detail-loaded', 'detail.loaded', 'Tak');
+text('detail-busy', 'detail.busy', 'Tak');
+text('detail-file', 'detail.file', '0 KiB');
+text('detail-ram', 'detail.ram', '0 KiB');
+text('mem-total', 'mem.total', 'Brak danych');
+dmod.prop('uptime', '0h 00m 00s');
+dmod.onchange('uptime', () => {
+    const value = dmod.get('uptime');
+    document.getElementById('overview-uptime').innerText = value;
+    document.getElementById('info-uptime').innerText = value;
+});
+
+function bindSample(i) {
+    const property = 'cpu' + i + '.value';
+    dmod.prop(property, 0);
+    for (let level = 0; level < 5; level++) {
+        const cell = document.getElementById('g' + i + '-' + level);
+        const threshold = level * 20 + 1;
+        dmod.onchange(property, () => selected(cell, dmod.get(property) >= threshold));
+    }
+}
+function bindMeter(i) {
+    const cell = document.getElementById('meter' + i);
+    const threshold = i * 10 + 1;
+    dmod.onchange('mem.percent', () => selected(cell, dmod.get('mem.percent') >= threshold));
+}
+dmod.prop('mem.percent', 0);
+bindSample(0);
+bindSample(1);
+bindSample(2);
+bindSample(3);
+bindSample(4);
+bindSample(5);
+bindSample(6);
+bindSample(7);
+bindSample(8);
+bindSample(9);
+bindSample(10);
+bindSample(11);
+bindSample(12);
+bindSample(13);
+bindSample(14);
+bindSample(15);
+bindMeter(0);
+bindMeter(1);
+bindMeter(2);
+bindMeter(3);
+bindMeter(4);
+bindMeter(5);
+bindMeter(6);
+bindMeter(7);
+bindMeter(8);
+bindMeter(9);
+text('detail-path0', 'path0.value', '');
+text('detail-path1', 'path1.value', '');
+text('detail-path2', 'path2.value', '');
+text('detail-path3', 'path3.value', '');
+text('detail-path4', 'path4.value', '');
+text('detail-path5', 'path5.value', '');
+text('detail-path6', 'path6.value', '');
+text('detail-path7', 'path7.value', '');
+text('detail-path8', 'path8.value', '');
+
+function bindPool(i) {
+    const property = 'mem' + i + '.percent';
+    dmod.prop(property, 0);
+    for (let segment = 0; segment < 10; segment++) {
+        const cell = document.getElementById('pool' + i + '-' + segment);
+        const threshold = segment * 10 + 1;
+        dmod.onchange(property, () => selected(cell, dmod.get(property) >= threshold));
+    }
+}
+text('mem-status', 'mem.status', 'Brak dostępnych statystyk pamięci');
+text('disk-status', 'disk.status', 'Brak zamontowanych nośników');
+button('disk-refresh', 'disk.refresh', 0);
+dataRow('mem0');
+text('mem0-value', 'mem0.value', '');
+text('mem0-percent', 'mem0.percentText', '100%');
+bindPool(0);
+dataRow('mem1');
+text('mem1-value', 'mem1.value', '');
+text('mem1-percent', 'mem1.percentText', '100%');
+bindPool(1);
+dataRow('mem2');
+text('mem2-value', 'mem2.value', '');
+text('mem2-percent', 'mem2.percentText', '100%');
+bindPool(2);
+dataRow('mem3');
+text('mem3-value', 'mem3.value', '');
+text('mem3-percent', 'mem3.percentText', '100%');
+bindPool(3);
+dataRow('mem4');
+text('mem4-value', 'mem4.value', '');
+text('mem4-percent', 'mem4.percentText', '100%');
+bindPool(4);
+dataRow('mem5');
+text('mem5-value', 'mem5.value', '');
+text('mem5-percent', 'mem5.percentText', '100%');
+bindPool(5);
+dataRow('disk0');
+text('disk0-value', 'disk0.value', '');
+dataRow('disk1');
+text('disk1-value', 'disk1.value', '');
+dataRow('disk2');
+text('disk2-value', 'disk2.value', '');
+dataRow('disk3');
+text('disk3-value', 'disk3.value', '');
+dataRow('mod0');
+button('mod0-hit', 'module.open', 0);
+dataRow('mod1');
+button('mod1-hit', 'module.open', 1);
+dataRow('mod2');
+button('mod2-hit', 'module.open', 2);
+dataRow('mod3');
+button('mod3-hit', 'module.open', 3);
+dataRow('mod4');
+button('mod4-hit', 'module.open', 4);
+dataRow('mod5');
+button('mod5-hit', 'module.open', 5);
+dataRow('mod6');
+button('mod6-hit', 'module.open', 6);
+dataRow('mod7');
+button('mod7-hit', 'module.open', 7);
+dataRow('mod8');
+button('mod8-hit', 'module.open', 8);
+dataRow('mod9');
+button('mod9-hit', 'module.open', 9);
+dataRow('mod10');
+button('mod10-hit', 'module.open', 10);
+dataRow('mod11');
+button('mod11-hit', 'module.open', 11);
+
+text('module-range', 'module.range', 'Odczyt modułów…');
+dmod.prop('module.start', 0);
+dmod.onchange('module.start', () => document.getElementById('module-list').scrollTop = 0);
+function bindPager(id, direction) {
+    const element = document.getElementById('module-' + id);
+    const property = 'module.' + id;
+    dmod.prop(property, 0);
+    dmod.onchange(property, () => {
+        if (dmod.get(property)) element.classList.remove('disabled');
+        else element.classList.add('disabled');
+    });
+    element.addEventListener('click', () => {
+        if (dmod.get(property)) dmod.emit('module.page', direction);
+    });
+}
+bindPager('prev', -1);
+bindPager('next', 1);
+
+text('info-board', 'info.board', 'Brak danych');
+text('info-mcu', 'info.mcu', 'Brak danych');
+text('info-build', 'info.build', 'Brak danych');
+text('info-dmod', 'info.dmod', 'Brak danych');
+text('info-app', 'info.app', 'Brak danych');
+</script>
+</body>
+</html>
